@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>POKÉHOLO · Pokédex completa</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ac:#6c8cff;--ac2:#6c8cff;--bg:#0d0e13;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--mut:#9aa3bd;--f:'Outfit',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--f);color:#eef1fb;min-height:100dvh;padding:14px 14px 110px;
+ background:radial-gradient(900px 500px at 15% -10%,color-mix(in srgb,var(--ac) 30%,transparent),transparent 70%),radial-gradient(800px 500px at 100% 0,color-mix(in srgb,var(--ac2) 22%,transparent),transparent 70%),var(--bg);transition:background .5s}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+.o{display:none!important}:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.app{max-width:1020px;margin:0 auto}
+#barra{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));z-index:9;transition:width .3s}
+body.busy #barra{width:85%;transition:width 8s}
+/* top */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:.02em}.logo span{color:var(--ac)}
+.top select,.chip-b{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;backdrop-filter:blur(8px)}
+.top select{margin-left:auto;max-width:170px}.top select option{color:#000}
+.chip-b:hover{border-color:var(--ac)}
+.favs{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}
+.favs h4{font-size:.8rem;color:var(--mut);display:flex;justify-content:space-between;margin-bottom:8px;letter-spacing:.08em}
+.favs h4 button{background:none;border:0;color:#fca5a5}
+.fl{display:flex;flex-wrap:wrap;gap:6px}.fi{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.fi button{background:none;border:0;padding:5px 11px;text-transform:capitalize}.fi button+button{border-left:1px solid var(--line);color:#fca5a5;padding:5px 9px}
+/* search */
+.search{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px;margin-bottom:16px;backdrop-filter:blur(8px)}
+.search:focus-within{border-color:var(--ac);box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 25%,transparent)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:0;padding:8px 6px;font-size:1rem}
+.search input::placeholder{color:var(--mut)}
+.sb{width:42px;height:42px;border-radius:50%;border:0;background:var(--ac);color:#071022;font-size:1.1rem;flex-shrink:0}
+.sb.g{background:transparent;border:1px solid var(--line);color:#fff;margin-left:4px}
+/* layout */
+.main{display:grid;gap:16px}
+@media(min-width:860px){.main{grid-template-columns:380px 1fr;align-items:start}.hero{position:sticky;top:14px}}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px;text-align:center;backdrop-filter:blur(10px)}
+.gen{font-size:.78rem;letter-spacing:.14em;color:var(--ac);font-weight:700}
+.nm{font-size:1.9rem;font-weight:800;text-transform:capitalize;line-height:1.1;margin-top:2px;overflow-wrap:anywhere}
+.gn{color:var(--mut);font-size:.95rem;margin-top:2px}
+.stage{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;margin:8px 0}
+.nav{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-size:1.3rem}
+.nav:hover{background:var(--ac);color:#071022}
+.pic{position:relative;height:230px;display:flex;align-items:center;justify-content:center}
+.pic::before{content:"";position:absolute;width:210px;height:210px;border-radius:50%;background:conic-gradient(from 90deg,var(--ac),var(--ac2),var(--ac));opacity:.28;filter:blur(18px)}
+.pic::after{content:"";position:absolute;width:190px;height:190px;border-radius:50%;border:2px dashed var(--line)}
+.pic img{position:relative;z-index:1;max-width:100%;max-height:100%;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));opacity:0;transform:scale(.9);transition:.3s}
+.pic img.ok{opacity:1;transform:none}
+.sh{position:absolute;top:0;right:0;z-index:2;background:linear-gradient(90deg,#fde047,#fb923c);color:#3b1d00;font-weight:800;font-size:.7rem;padding:3px 10px;border-radius:99px;letter-spacing:.1em}
+.chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.t{padding:4px 14px;border-radius:99px;font-weight:700;font-size:.82rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.jump{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.jump button{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 14px;color:var(--mut);font-size:.85rem}
+.jump button:hover{color:#fff;border-color:var(--ac)}
+/* panel */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.tabs button{flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-weight:600;color:var(--mut)}
+.tabs button.on{background:var(--ac);color:#071022;border-color:var(--ac)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:6px;min-height:300px;backdrop-filter:blur(10px)}
+.desc{border-left:4px solid var(--ac);padding:4px 12px;line-height:1.45;color:#d7ddf0;margin-bottom:6px}
+.vs{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:6px 0 14px;text-transform:capitalize;max-width:100%}.vs option{color:#000}
+.g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.d{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:9px 12px}
+.d small{display:block;color:var(--mut);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase}.d b{text-transform:capitalize;font-weight:600}
+h5{margin:16px 0 8px;font-size:.78rem;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.st{display:grid;grid-template-columns:48px 36px 1fr;gap:10px;align-items:center;margin:7px 0;font-weight:600}
+.st span:first-child{color:var(--mut)}.st span:nth-child(2){text-align:right}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.tot{display:flex;justify-content:space-between;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px;font-weight:700}
+.mu{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:700;color:#fff;margin:0 4px 4px 0}
+.ab{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.ab b{text-transform:capitalize}.ab em{font-style:normal;font-size:.7rem;background:var(--ac2);color:#071022;border-radius:99px;padding:1px 8px;margin-left:6px;font-weight:700}.ab p{color:#cbd3ea;margin-top:3px;font-size:.93rem}
+.evo{display:flex;gap:10px;overflow-x:auto;align-items:center}.col{display:flex;flex-direction:column;gap:10px}.ar{color:var(--mut);font-size:1.4rem}
+.ev{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:16px;padding:8px;text-align:center;min-width:110px}.ev:hover{border-color:var(--ac)}
+.ev img{width:80px;height:80px;image-rendering:pixelated}.ev b{display:block;text-transform:capitalize;font-size:.9rem}.ev small{color:var(--mut);font-size:.72rem}
+.ml{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;max-height:420px;overflow-y:auto}
+.ml div{display:flex;justify-content:space-between;gap:8px;background:rgba(0,0,0,.28);border-radius:10px;padding:6px 10px;text-transform:capitalize;font-size:.9rem}.ml span{color:var(--ac);font-weight:700}
+.sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;max-height:460px;overflow-y:auto}
+.sp div{background:rgba(0,0,0,.28);border-radius:12px;padding:6px;text-align:center}.sp img{width:100%;height:84px;object-fit:contain;image-rendering:pixelated}.sp small{display:block;font-size:.6rem;color:var(--mut);overflow-wrap:anywhere}
+.zl{max-height:420px;overflow-y:auto;display:grid;gap:6px}.zl div{background:rgba(0,0,0,.28);border-radius:10px;padding:7px 12px;font-size:.9rem;text-transform:capitalize}.zl small{color:var(--mut);display:block}
+.msg{text-align:center;color:var(--mut);padding:40px 10px}.msg h3{color:#fca5a5;font-size:1.2rem;margin-bottom:6px}.msg p{max-width:460px;margin:0 auto 8px;line-height:1.4}.msg small{display:block;opacity:.7;margin-bottom:10px;white-space:pre-line;line-height:1.6}
+.sp0{width:44px;height:44px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--ac);margin:0 auto 12px;animation:g .8s linear infinite}@keyframes g{to{transform:rotate(360deg)}}
+.btn{background:var(--ac);color:#071022;border:0;border-radius:99px;padding:9px 20px;font-weight:700;margin:4px}
+.btn.s{background:none;border:1px solid var(--ac);color:var(--ac)}
+/* dock */
+.dock{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:4px;padding:8px 10px;background:rgba(18,20,30,.82);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(16px);box-shadow:0 12px 40px rgba(0,0,0,.6);z-index:5}
+.dock button{background:none;border:0;border-radius:18px;padding:6px 12px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:1.25rem;min-width:62px}
+.dock button small{font-size:.62rem;letter-spacing:.08em;color:var(--mut);font-weight:600}
+.dock button:hover:not(:disabled){background:rgba(255,255,255,.1)}.dock button.on{background:var(--ac);color:#071022}.dock button.on small{color:#071022}
+#toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#1f2335;border:1px solid var(--line);padding:8px 16px;border-radius:99px;font-size:.88rem;z-index:6}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="barra"></div>
+<div class="app">
+<header class="top"><div class="logo">POKÉ<span>HOLO</span></div>
+ <select id="gen" aria-label="Ir a generación"><option value="">Generación…</option><option value="1">I · Kanto</option><option value="152">II · Johto</option><option value="252">III · Hoenn</option><option value="387">IV · Sinnoh</option><option value="495">V · Teselia</option><option value="650">VI · Kalos</option><option value="722">VII · Alola</option><option value="810">VIII · Galar</option><option value="906">IX · Paldea</option></select>
+ <button class="chip-b" id="bf" aria-expanded="false">♥ <span id="nf">0</span></button></header>
+<section id="favs" class="favs o"><h4><span>FAVORITOS</span><button id="bb">Borrar todo</button></h4><div id="fl" class="fl"></div></section>
+<form id="form" class="search" autocomplete="off">
+ <button class="sb" type="submit" aria-label="Buscar">🔍</button>
+ <input id="q" list="sug" placeholder="Busca por nombre (inglés) o número 1-1025" aria-label="Buscar Pokémon"><datalist id="sug"></datalist>
+ <button class="sb g" type="button" id="azar" aria-label="Pokémon al azar" title="Al azar">🎲</button></form>
+
+<div id="cargando" class="panel msg o"><div class="sp0"></div><p>Escaneando Pokémon…</p></div>
+<div id="aviso" class="panel msg o" role="alert"><h3 id="at"></h3><p id="ad"></p><small id="ax"></small><button class="btn o" id="br">Reintentar</button><button class="btn s o" id="bd">Probar conexión</button><button class="btn s o" id="bs"></button></div>
+
+<div id="main" class="main o">
+ <section class="hero">
+  <div class="gen" id="gg"></div><h1 class="nm" id="nm"></h1><div class="gn" id="gn"></div>
+  <div class="stage"><button class="nav" id="pv" aria-label="Anterior" title="Anterior (←)">‹</button>
+   <div class="pic"><span class="sh o" id="sh">✨ SHINY</span><img id="im" alt=""></div>
+   <button class="nav" id="nx" aria-label="Siguiente" title="Siguiente (→)">›</button></div>
+  <div class="chips" id="tp"></div>
+  <div class="jump"><button id="m10">« −10</button><button id="p10">+10 »</button></div>
+ </section>
+ <section><nav class="tabs" id="tabs"></nav><div class="panel" id="panel"></div></section>
+</div>
+</div>
+<div class="dock" role="toolbar" aria-label="Acciones">
+ <button id="bsh" disabled>✨<small>SHINY</small></button>
+ <button id="bc1" disabled>🔊<small>GRITO</small></button>
+ <button id="bc2" disabled>📻<small>CLÁSICO</small></button>
+ <button id="bfa" disabled>♡<small>FAV</small></button>
+ <button id="bau" title="Reproducir el grito al cambiar de Pokémon">🔔<small>AUTO</small></button>
+</div>
+<div id="toast" class="o"></div>
+
+<script>
+const API='https://pokeapi.co/api/v2',MAXID=1025,FAVK='pocket_dex_96_favoritos_v1',RAW='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+const T={normal:['NORMAL','#9ca3af'],fire:['FUEGO','#f97316'],water:['AGUA','#3b82f6'],electric:['ELÉCTRICO','#d9a406'],grass:['PLANTA','#22c55e'],ice:['HIELO','#38bdf8'],fighting:['LUCHA','#dc2626'],poison:['VENENO','#a855f7'],ground:['TIERRA','#b45309'],flying:['VOLADOR','#818cf8'],psychic:['PSÍQUICO','#ec4899'],bug:['BICHO','#84cc16'],rock:['ROCA','#a8a29e'],ghost:['FANTASMA','#7c3aed'],dragon:['DRAGÓN','#4f46e5'],dark:['SINIESTRO','#57534e'],steel:['ACERO','#94a3b8'],fairy:['HADA','#f472b6']};
+const SN={hp:'PS',attack:'Ataque',defense:'Defensa','special-attack':'At. Esp.','special-defense':'Def. Esp.',speed:'Velocidad'};
+const COL={black:'Negro',blue:'Azul',brown:'Marrón',gray:'Gris',green:'Verde',pink:'Rosa',purple:'Morado',red:'Rojo',white:'Blanco',yellow:'Amarillo'};
+const CRE={slow:'Lento',medium:'Medio',fast:'Rápido','medium-slow':'Medio lento','slow-then-very-fast':'Errático','fast-then-very-slow':'Fluctuante'};
+const HAB={cave:'Cueva',forest:'Bosque',grassland:'Pradera',mountain:'Montaña',rare:'Raro','rough-terrain':'Terreno escarpado',sea:'Mar',urban:'Urbano','waters-edge':'Orilla del agua'};
+const EGG={monster:'Monstruo',water1:'Agua 1',water2:'Agua 2',water3:'Agua 3',bug:'Bicho',flying:'Volador',ground:'Campo',fairy:'Hada',plant:'Planta',humanshape:'Humanoide',mineral:'Mineral',indeterminate:'Amorfo',ditto:'Ditto',dragon:'Dragón','no-eggs':'Sin huevos'};
+const MET={'level-up':'Nivel',machine:'MT / MO',egg:'Huevo',tutor:'Tutor'};
+const TABS=[['info','Info'],['stats','Stats'],['hab','Habilidades'],['evo','Evolución'],['mov','Movimientos'],['spr','Sprites'],['zon','Zonas']];
+let P,S,navId=25,ultima='25',shiny=false,tok=0,ctl=null,tab='info',favs=lf(),auto=false,names=[],audio=null,zonTok=0;
+const cache=new Map(),$=i=>document.getElementById(i);
+const h=(t,c,x,...k)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;k.forEach(n=>n&&e.append(n));return e};
+const pretty=s=>String(s||'').replace(/-/g,' '),pad=n=>String(n).padStart(4,'0'),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const norm=v=>String(v??'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/♀/g,'-f').replace(/♂/g,'-m').replace(/^#/,'').replace(/[.’'´`:]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'');
+function lf(){try{const a=JSON.parse(localStorage.getItem(FAVK));return Array.isArray(a)?a.filter(f=>f&&typeof f.id==='number'&&typeof f.nombre==='string'):[]}catch{return[]}}
+function sf(){try{localStorage.setItem(FAVK,JSON.stringify(favs))}catch{}}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('o');clearTimeout(toast.i);toast.i=setTimeout(()=>t.classList.add('o'),2600)}
+
+/* ---- red con reintentos ---- */
+const BASES=['https://cdn.jsdelivr.net/gh/PokeAPI/api-data@master/data/api/v2/','https://fastly.jsdelivr.net/gh/PokeAPI/api-data@master/data/api/v2/','https://gcore.jsdelivr.net/gh/PokeAPI/api-data@master/data/api/v2/','https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/','https://cdn.jsdelivr.net/gh/PokeAPI/api-data@main/data/api/v2/'];
+const nameToId={};let buena=0; /* 0 = pokeapi.co, 1.. = espejos */
+const ruta=u=>u.replace(/^https:\/\/pokeapi\.co\/api\/v2\//,'').replace(/\?.*$/,'').replace(/\/$/,'').replace(/^pokemon\/([a-z-]+)$/,(m,n)=>'pokemon/'+(nameToId[n]||n));
+const fuente=(u,i)=>i===0?u:BASES[i-1]+ruta(u)+'/index.json';
+const RS='https://raw.githubusercontent.com/PokeAPI/sprites/master/',RC='https://raw.githubusercontent.com/PokeAPI/cries/main/';
+function variantes(u){let o=[u];const hs=['https://cdn.jsdelivr.net','https://fastly.jsdelivr.net','https://gcore.jsdelivr.net'];
+ if(u.startsWith(RS))hs.forEach(h=>o.push(u.replace(RS,h+'/gh/PokeAPI/sprites@master/')));
+ else if(u.startsWith(RC))hs.forEach(h=>o.push(u.replace(RC,h+'/gh/PokeAPI/cries@main/')));
+ if(o.length>1&&buena>=1&&buena<=3)o=o.slice(1).concat(o[0]);return o}
+function img(im,u,fin){const L=variantes(u);let k=0;im.onerror=()=>{if(++k<L.length)im.src=L[k];else{im.onerror=null;fin&&fin()}};im.src=L[0]}
+function una(url,sig,ms,delay,reg){return new Promise((ok,ko)=>{const c=new AbortController();reg.push(c);const f=()=>c.abort();sig?.addEventListener('abort',f);let t;
+ const t0=setTimeout(async()=>{t=setTimeout(f,ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}ok(await r.json())}catch(e){ko(e)}finally{clearTimeout(t);sig?.removeEventListener('abort',f)}},delay);
+ c.signal.addEventListener('abort',()=>{clearTimeout(t0);ko(Object.assign(new Error('abortado'),{aborted:true}))})})}
+async function get(u,sig,tries=2){
+ u=u.replace(/^\/api\/v2\//,API+'/');if(cache.has(u))return cache.get(u);let ult;
+ for(let i=0;i<tries;i++){
+  const reg=[],orden=[buena,...Array.from({length:BASES.length+1},(_,x)=>x).filter(x=>x!==buena)];
+  const ps=orden.map((idx,k)=>una(fuente(u,idx),sig,10000,k?1500+400*(k-1):0,reg).then(j=>({j,idx})));
+  try{const{j,idx}=await Promise.any(ps);reg.forEach(c=>c.abort());buena=idx;cache.set(u,j);return j}
+  catch(a){reg.forEach(c=>c.abort());const es=a.errors||[a];if(sig?.aborted)throw es[0];
+   ult=es.find(e=>e.status===404)||es.find(e=>!e.status&&!e.aborted)||es[0];if(ult.status===404)throw ult}
+  await sleep(600)}
+ throw ult
+}
+async function diag(){const L=[['Internet general','https://www.cloudflare.com/cdn-cgi/trace'],['pokeapi.co','https://pokeapi.co/api/v2/pokemon/25'],['cdn.jsdelivr.net','https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/25.png'],['fastly.jsdelivr.net','https://fastly.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/25.png'],['raw.githubusercontent.com',RS+'sprites/pokemon/25.png']];
+ $('ax').textContent='Probando conexión…';const o=await Promise.all(L.map(async([n,u])=>{try{await fetch(u,{mode:'no-cors',signal:AbortSignal.timeout(8000)});return'✅ '+n}catch{return'❌ '+n}}));
+ $('ax').textContent=o.join('  ·  ')+(o.every(x=>x[0]==='❌')?'\nNingún sitio responde: el navegador o programa donde abriste el archivo no tiene salida a internet.':'')}
+async function cargar(k,sig){
+ if(/^\d+$/.test(k)){const[p,s]=await Promise.all([get(`${API}/pokemon/${k}`,sig),get(`${API}/pokemon-species/${k}`,sig).catch(e=>{if(sig.aborted)throw e;return null})]);return{p,s}}
+ const p=await get(`${API}/pokemon/${encodeURIComponent(k)}`,sig);
+ const s=p.species?.url?await get(p.species.url,sig).catch(e=>{if(sig.aborted)throw e;return null}):null;
+ return{p,s}
+}
+function modo(m){$('cargando').classList.toggle('o',m!=='c');$('aviso').classList.toggle('o',m!=='e');$('main').classList.toggle('o',m!=='f')}
+function error(t,d,o={}){$('at').textContent=t;$('ad').textContent=d;$('ax').textContent=o.x||'';$('br').classList.toggle('o',!o.re);$('bd').classList.toggle('o',!o.re);
+ const b=$('bs');if(o.sug){b.textContent='¿Quisiste decir '+pretty(o.sug)+'?';b.dataset.v=o.sug;b.classList.remove('o')}else b.classList.add('o');modo('e')}
+function suger(k){if(!names.length||!k)return null;const a=names.find(n=>n.startsWith(k))||names.find(n=>n.includes(k));if(a)return a;
+ const dist=(a,b)=>{let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+ let m=null,md=99;for(const n of names){const d=dist(k,n);if(d<md){md=d;m=n}}return md<=Math.max(2,k.length/3|0)?m:null}
+
+async function buscar(q){
+ const orig=String(q??'').trim();let k=norm(orig);
+ if(!k)return error('Campo vacío','Escribe un nombre o un número del 1 al '+MAXID+'.');
+ if(/^\d+$/.test(k)){const n=+k;if(n<1||n>MAXID)return error('Número fuera de rango','Usa un número entre 1 y '+MAXID+'.');k=''+n}
+ ultima=k;const mi=++tok;ctl&&ctl.abort();ctl=new AbortController();const c=ctl;let tarde=false;
+ const tm=setTimeout(()=>{tarde=true;c.abort()},30000);
+ document.body.classList.add('busy');if(!P)modo('c');
+ let d;
+ try{d=await cargar(k,c.signal)}
+ catch(e){clearTimeout(tm);if(mi!==tok)return;document.body.classList.remove('busy');
+  if(e.status===404)error('No encontrado',`No existe «${orig}». Usa el nombre en inglés (ej. gengar) o un número del 1 al ${MAXID}.`,{sug:suger(k)});
+  else if(e.status)error('Error del servidor','PokéAPI respondió con el código '+e.status+'. Inténtalo de nuevo en unos segundos.',{re:1,x:e.message});
+  else if(tarde)error('Tiempo agotado','La consulta tardó demasiado. Revisa tu conexión.',{re:1});
+  else{error('Sin conexión con PokéAPI','No se pudo llegar a pokeapi.co ni a los servidores de respaldo (jsDelivr y GitHub). Abajo ves qué sitios responden. Si todo sale ❌: revisa tu internet, desactiva VPN, antivirus o bloqueadores, y abre el archivo directo en Chrome o Edge (no desde WhatsApp, Drive o una vista previa).',{re:1,x:(e.name||'')+': '+(e.message||'')});diag()}
+  return}
+ clearTimeout(tm);if(mi!==tok)return;document.body.classList.remove('busy');
+ try{P=d.p;S=d.s;const ie=S?.id??P.id;if(ie>=1&&ie<=MAXID)navId=ie;pintar();modo('f');extras(mi);if(auto)cry('latest',true)}
+ catch(e){console.error(e);error('Error al mostrar los datos','La conexión funcionó, pero falló el dibujado: '+e.message,{re:1})}
+}
+/* ---- pintar ---- */
+const nom=()=>{const es=S?.names?.find(n=>n.language.name==='es');return es&&P.id===S.id?es.name:pretty(P.name)};
+function pintar(){
+ const ty=P.types.map(t=>t.type.name),c1=T[ty[0]]?.[1]||'#6c8cff',c2=T[ty[1]]?.[1]||c1,r=document.documentElement.style;r.setProperty('--ac',c1);r.setProperty('--ac2',c2);
+ $('nm').textContent=nom();
+ $('gg').textContent='#'+pad(S?.id??P.id)+(S?.generation?'  ·  GEN '+S.generation.name.split('-')[1].toUpperCase():'');
+ $('gn').textContent=S?.genera?.find(g=>g.language.name==='es')?.genus||S?.genera?.find(g=>g.language.name==='en')?.genus||'';
+ const tp=$('tp');tp.textContent='';ty.forEach(k=>{const s=h('span','t',T[k]?.[0]||k.toUpperCase());s.style.background=T[k]?.[1]||'#475569';tp.append(s)});
+ ['bsh','bfa'].forEach(i=>$(i).disabled=false);
+ audio=null;$('bc1').disabled=!P.cries?.latest;$('bc2').disabled=!P.cries?.legacy;
+ sprite();favBtn();info();stats();mov();spr();
+ $('panel').querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('o',e.dataset.t!==tab));
+ ['hab','evo','zon'].forEach(i=>{const p=$('p-'+i);p.textContent='';p.append(h('div','msg','Cargando…'))});zonTok=0;
+}
+function sprite(){
+ const a=P.sprites?.other?.['official-artwork'],b=P.sprites,im=$('im');
+ const u=shiny?(a?.front_shiny||b?.front_shiny||a?.front_default||b?.front_default):(a?.front_default||b?.front_default);
+ $('sh').classList.toggle('o',!shiny);$('bsh').classList.toggle('on',shiny);$('sh').classList.toggle('o',!shiny);
+ im.alt=nom()+(shiny?' variocolor':'');im.classList.remove('ok');im.onload=()=>im.classList.add('ok');
+ const fin=()=>{im.onerror=null;im.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><circle cx="80" cy="70" r="44" fill="none" stroke="#889" stroke-width="6"/><path d="M36 70h88" stroke="#889" stroke-width="6"/><text x="80" y="144" text-anchor="middle" fill="#889" font-family="sans-serif" font-size="14">SIN IMAGEN</text></svg>')};
+ if(u)img(im,u,fin);else fin();if(im.complete&&im.naturalWidth)im.classList.add('ok')
+}
+function dato(l,v){return h('div','d',null,h('small',null,l),h('b',null,v==null||v===''?'—':v))}
+function info(){
+ const p=$('p-info');p.textContent='';
+ const fl=(S?.flavor_text_entries||[]);let en=fl.filter(e=>e.language.name==='es');if(!en.length)en=fl.filter(e=>e.language.name==='en');
+ const limp=t=>t.replace(/[\f\n\r\u00ad]+/g,' ').replace(/\s+/g,' ').trim();
+ const d=h('p','desc',en.length?limp(en[en.length-1].flavor_text):'Sin registro de Pokédex disponible.');p.append(d);
+ if(en.length>1){const s=h('select','vs');s.setAttribute('aria-label','Versión del juego');en.forEach((e,i)=>{const o=h('option',null,'Pokémon '+pretty(e.version.name));o.value=i;s.append(o)});s.value=en.length-1;s.onchange=()=>d.textContent=limp(en[s.value].flavor_text);p.append(s)}
+ const g=h('div','g2'),ev=P.stats.filter(s=>s.effort>0).map(s=>'+'+s.effort+' '+SN[s.stat.name]).join(', ');
+ const gr=S?S.gender_rate:null,flags=S?[S.is_legendary&&'Legendario',S.is_mythical&&'Singular',S.is_baby&&'Bebé'].filter(Boolean).join(', '):'';
+ [['Altura',(P.height/10).toFixed(1)+' m'],['Peso',(P.weight/10).toFixed(1)+' kg'],['Exp. base',P.base_experience],['Categoría',flags||'Normal'],
+  ['Color',S&&(COL[S.color?.name]||pretty(S.color?.name))],['Forma',S&&pretty(S.shape?.name)],['Hábitat',S&&(S.habitat?HAB[S.habitat.name]||pretty(S.habitat.name):'Desconocido')],
+  ['Crecimiento',S&&(CRE[S.growth_rate?.name]||pretty(S.growth_rate?.name))],['Tasa de captura',S&&S.capture_rate+' / 255 ('+Math.round(S.capture_rate/255*100)+'%)'],
+  ['Felicidad base',S?.base_happiness],['Género',gr==null?null:gr<0?'Sin género':(100-gr/8*100)+'% ♂ · '+gr/8*100+'% ♀'],
+  ['Grupo huevo',S&&S.egg_groups.map(e=>EGG[e.name]||pretty(e.name)).join(', ')],['Pasos eclosión',S&&((S.hatch_counter+1)*255).toLocaleString('es')],
+  ['EVs que otorga',ev||'Ninguno'],['Objetos',P.held_items.length?P.held_items.map(i=>pretty(i.item.name)).join(', '):'Ninguno'],
+  ['Generación',S&&S.generation.name.split('-')[1].toUpperCase()]].forEach(([l,v])=>g.append(dato(l,v)));
+ p.append(g);
+ const vr=(S?.varieties||[]).filter(v=>v.pokemon.name!==P.name);
+ if(vr.length){p.append(h('h5',null,'Formas y variantes'));const b=h('div','fl');vr.forEach(v=>{const x=h('button','chip-b',pretty(v.pokemon.name));x.onclick=()=>buscar(v.pokemon.name);b.append(x)});p.append(b)}
+}
+function stats(){
+ const p=$('p-stats');p.textContent='';let sum=0;
+ P.stats.forEach(s=>{const v=s.base_stat;sum+=v;const i=h('i');i.style.background=v>=120?'#22c55e':v>=80?'#eab308':v>=50?'#f97316':'#ef4444';
+  p.append(h('div','st',null,h('span',null,SN[s.stat.name]),h('span',null,v),h('div','bar',null,i)));i.dataset.w=Math.min(100,v/255*100)});
+ p.append(h('div','tot',null,h('span',null,'TOTAL BASE'),h('span',null,sum)));
+ p.append(h('h5',null,'Efectividad de tipos (daño recibido)'),h('div',null,null,h('div','msg','Calculando…')));p.lastChild.id='deb';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>p.querySelectorAll('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')))
+}
+function mov(){
+ const p=$('p-mov');p.textContent='';
+ const L=P.moves.map(m=>{const d=m.version_group_details[m.version_group_details.length-1];return{n:m.move.name,l:d.level_learned_at,m:d.move_learn_method.name}});
+ const sel=h('select','vs');[['all','Todos ('+L.length+')'],...Object.entries(MET).map(([k,v])=>[k,v+' ('+L.filter(x=>x.m===k).length+')'])].forEach(([k,v])=>{const o=h('option',null,v);o.value=k;sel.append(o)});
+ const box=h('div','ml');
+ const dib=()=>{box.textContent='';L.filter(x=>sel.value==='all'||x.m===sel.value).sort((a,b)=>a.m===b.m?(a.l-b.l||a.n.localeCompare(b.n)):a.m.localeCompare(b.m)).forEach(x=>box.append(h('div',null,pretty(x.n),h('span',null,x.m==='level-up'?'Nv. '+x.l:(MET[x.m]||pretty(x.m))))))};
+ sel.onchange=dib;dib();p.append(sel,box)
+}
+function aplanar(o,ruta,out){for(const[k,v]of Object.entries(o||{})){if(typeof v==='string')out.push([ruta.concat(k).slice(-2).join(' › ').replace(/_/g,' '),v]);else if(v&&typeof v==='object')aplanar(v,ruta.concat(k),out)}return out}
+function spr(){
+ const p=$('p-spr');p.textContent='';const L=aplanar(P.sprites,[],[]);const g=h('div','sp');
+ L.forEach(([l,u])=>{const im=h('img');im.loading='lazy';im.alt=l;img(im,u,()=>im.parentNode?.remove());g.append(h('div',null,null,im,h('small',null,l)))});
+ p.append(h('p','desc','Todos los sprites disponibles: '+L.length),g)
+}
+/* ---- datos extra (en segundo plano) ---- */
+async function extras(mi){
+ const ok=()=>mi===tok;
+ Promise.all(P.types.map(t=>get(t.type.url))).then(ts=>{if(!ok())return;
+  const m={};Object.keys(T).forEach(k=>m[k]=1);
+  ts.forEach(t=>{const r=t.damage_relations;r.double_damage_from.forEach(x=>m[x.name]*=2);r.half_damage_from.forEach(x=>m[x.name]*=.5);r.no_damage_from.forEach(x=>m[x.name]*=0)});
+  const b=$('deb');if(!b)return;b.textContent='';
+  [[4,'×4'],[2,'×2'],[.5,'×½'],[.25,'×¼'],[0,'×0 (inmune)']].forEach(([v,l])=>{const k=Object.keys(m).filter(x=>m[x]===v);if(!k.length)return;
+   b.append(h('h5',null,l));k.forEach(x=>{const s=h('span','mu',T[x][0]);s.style.background=T[x][1];b.lastChild.parentNode.append(s)})})
+ }).catch(()=>{const b=$('deb');if(b&&ok())b.textContent='No se pudo cargar la tabla de tipos.'});
+ Promise.all(P.abilities.map(a=>get(a.ability.url).then(d=>({d,oculta:a.is_hidden})))).then(L=>{if(!ok())return;
+  const p=$('p-hab');p.textContent='';
+  L.forEach(({d,oculta})=>{const es=d.names.find(n=>n.language.name==='es'),f=[...d.flavor_text_entries].reverse(),
+   tx=(f.find(e=>e.language.name==='es')||f.find(e=>e.language.name==='en')||{}).flavor_text||d.effect_entries.find(e=>e.language.name==='en')?.short_effect||'';
+   p.append(h('div','ab',null,h('b',null,es?es.name:pretty(d.name)),oculta?h('em',null,'OCULTA'):null,h('p',null,tx.replace(/\s+/g,' '))))})
+ }).catch(()=>{if(ok()){const p=$('p-hab');p.textContent='';p.append(h('div','msg','No se pudieron cargar las habilidades.'))}});
+ const cu=S?.evolution_chain?.url;
+ if(!cu){const p=$('p-evo');p.textContent='';p.append(h('div','msg','Sin datos de evolución.'));return}
+ get(cu).then(c=>{if(!ok())return;
+  const cols=[],cond=d=>{if(!d)return'';const a=[];if(d.min_level)a.push('Nv. '+d.min_level);if(d.item)a.push(pretty(d.item.name));if(d.trigger?.name==='trade')a.push('Intercambio');if(d.min_happiness)a.push('Felicidad '+d.min_happiness);if(d.known_move)a.push('Mov. '+pretty(d.known_move.name));if(d.time_of_day)a.push(d.time_of_day==='day'?'De día':'De noche');if(d.location)a.push(pretty(d.location.name));if(d.held_item)a.push('Con '+pretty(d.held_item.name));if(!a.length&&d.trigger&&d.trigger.name!=='level-up')a.push(pretty(d.trigger.name));return a.join(' · ')};
+  const walk=(n,cd,i)=>{(cols[i]=cols[i]||[]).push({n:n.species.name,id:n.species.url.match(/\/(\d+)\/?$/)[1],c:cd});n.evolves_to.forEach(x=>walk(x,cond(x.evolution_details[0]),i+1))};
+  walk(c.chain,'',0);const p=$('p-evo');p.textContent='';
+  if(cols.length===1){p.append(h('div','msg','Este Pokémon no evoluciona.'))}
+  const w=h('div','evo');cols.forEach((col,i)=>{if(i)w.append(h('span','ar','➜'));const cc=h('div','col');
+   col.forEach(x=>{const im=h('img');im.alt=x.n;img(im,RAW+x.id+'.png');const b=h('button','ev',null,im,h('b',null,pretty(x.n)),h('small',null,'#'+pad(x.id)),x.c?h('small',null,x.c):null);b.style.color='inherit';b.onclick=()=>buscar(x.n);cc.append(b)});w.append(cc)});
+  p.append(w)
+ }).catch(()=>{if(ok()){const p=$('p-evo');p.textContent='';p.append(h('div','msg','No se pudo cargar la evolución.'))}})
+}
+async function zonas(){
+ const p=$('p-zon'),mi=tok;if(zonTok===mi)return;zonTok=mi;p.textContent='';p.append(h('div','msg','Buscando zonas…'));
+ try{const L=await get(P.location_area_encounters);if(mi!==tok)return;p.textContent='';
+  if(!L.length){p.append(h('div','msg','Este Pokémon no tiene zonas de captura registradas (se obtiene por evolución, evento o regalo).'));return}
+  const z=h('div','zl');L.forEach(a=>z.append(h('div',null,pretty(a.location_area.name),h('small',null,a.version_details.map(v=>pretty(v.version.name)).join(', ')))));p.append(h('p','desc',L.length+' zonas'),z)
+ }catch{if(mi===tok){zonTok=0;p.textContent='';p.append(h('div','msg','No se pudieron cargar las zonas.'))}}
+}
+/* ---- pestañas ---- */
+const tb=$('tabs'),pn=$('panel');
+TABS.forEach(([k,l])=>{const b=h('button',k===tab?'on':'',l);b.onclick=()=>{tab=k;tb.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pn.querySelectorAll('[data-t]').forEach(e=>e.classList.toggle('o',e.dataset.t!==k));if(k==='zon'&&P)zonas()};tb.append(b);
+ const d=h('div');d.id='p-'+k;d.dataset.t=k;if(k!==tab)d.classList.add('o');pn.append(d)});
+/* ---- gritos ---- */
+function cry(tipo,silencio){
+ const u=P?.cries?.[tipo];if(!u)return;if(audio)audio.pause();
+ const L=variantes(u);const ir=k=>{audio=new Audio(L[k]);audio.volume=.5;audio.play().catch(()=>{if(k+1<L.length)ir(k+1);else if(!silencio)toast('No se pudo reproducir este grito (los .ogg no funcionan en Safari)')})};ir(0)
+}
+/* ---- favoritos ---- */
+const esFav=id=>favs.some(f=>f.id===id);
+function favBtn(){const a=P&&esFav(P.id);$('bfa').firstChild.textContent=a?'♥':'♡';$('bfa').classList.toggle('on',a)}
+function favPintar(){$('nf').textContent=favs.length;const l=$('fl');l.textContent='';
+ if(!favs.length){l.append(h('span',null,'Aún no tienes favoritos.'));return}
+ favs.forEach(f=>{const a=h('button',null,'#'+pad(f.id)+' '+f.nombre),q=h('button',null,'×');a.onclick=()=>{$('q').value='';buscar(f.clave||f.id)};q.setAttribute('aria-label','Quitar '+f.nombre);
+  q.onclick=()=>{favs=favs.filter(x=>x.id!==f.id);sf();favBtn();favPintar()};l.append(h('div','fi',null,a,q))})}
+/* ---- eventos ---- */
+const mover=d=>{$('q').value='';buscar(((navId-1+d)%MAXID+MAXID)%MAXID+1)};
+$('form').onsubmit=e=>{e.preventDefault();buscar($('q').value)};
+$('azar').onclick=()=>{$('q').value='';buscar(Math.floor(Math.random()*MAXID)+1)};
+$('pv').onclick=()=>mover(-1);$('nx').onclick=()=>mover(1);$('m10').onclick=()=>mover(-10);$('p10').onclick=()=>mover(10);
+$('br').onclick=()=>buscar(ultima);$('bd').onclick=diag;$('bs').onclick=()=>{const v=$('bs').dataset.v;$('q').value=pretty(v);buscar(v)};
+$('gen').onchange=e=>{const n=+e.target.value;if(!n)return;$('q').value='';buscar(n);e.target.selectedIndex=0;e.target.blur()};
+$('bf').onclick=()=>{const a=$('favs').classList.contains('o');$('favs').classList.toggle('o',!a);$('bf').setAttribute('aria-expanded',a)};
+$('bb').onclick=()=>{if(favs.length&&confirm('¿Borrar todos los favoritos?')){favs=[];sf();favBtn();favPintar()}};
+$('bsh').onclick=()=>{shiny=!shiny;sprite()};
+$('bc1').onclick=()=>cry('latest');$('bc2').onclick=()=>cry('legacy');
+$('bfa').onclick=()=>{if(!P)return;favs=esFav(P.id)?favs.filter(f=>f.id!==P.id):[{id:P.id,clave:P.name,nombre:nom()},...favs];sf();favBtn();favPintar()};
+$('bau').onclick=()=>{auto=!auto;$('bau').classList.toggle('on',auto);toast(auto?'Grito automático activado':'Grito automático desactivado');if(auto)cry('latest')};
+document.addEventListener('keydown',e=>{const t=document.activeElement?.tagName;if(/INPUT|TEXTAREA|SELECT/.test(t))return;const m={ArrowLeft:-1,ArrowRight:1,ArrowUp:10,ArrowDown:-10};if(e.key in m){e.preventDefault();mover(m[e.key])}});
+addEventListener('online',()=>{if(!$('aviso').classList.contains('o')||!P)buscar(ultima)});
+/* ---- inicio ---- */
+favPintar();buscar(25);
+get(`${API}/pokemon-species?limit=${MAXID}`).then(d=>{names=d.results.map(r=>r.name);d.results.forEach(r=>{const m=r.url.match(/\/(\d+)\/?$/);if(m)nameToId[r.name]=m[1]});const f=document.createDocumentFragment();names.forEach(n=>{const o=document.createElement('option');o.value=n;f.append(o)});$('sug').append(f)}).catch(()=>{});
+</script></body></html>
